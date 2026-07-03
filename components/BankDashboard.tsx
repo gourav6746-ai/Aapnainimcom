@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Building2, Plus, QrCode, X, Landmark, Trash2, ArrowUpCircle, ArrowDownCircle, Info, Snowflake, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { Building2, Plus, QrCode, X, Landmark, Trash2, ArrowUpCircle, ArrowDownCircle, Info, Snowflake, ShieldCheck, ShieldAlert, Cpu, Wifi } from 'lucide-react';
 import { BankAccount, UserProfile, SUPPORTED_BANKS } from '../types';
 import { addDoc, db, deleteDoc, doc, updateDoc, banksCollection, collection } from '../firebase';
 
@@ -147,12 +147,14 @@ const BankDashboard: React.FC<BankDashboardProps> = ({ user, bankAccounts }) => 
             return (
               <div 
                 key={bank.id}
-                className={`group relative overflow-hidden rounded-[2.5rem] shadow-2xl transition-all p-8 flex flex-col justify-between h-72 ${meta.color} text-white ${isFrozen ? 'grayscale opacity-80' : 'hover:-translate-y-2'}`}
+                className={`group relative overflow-hidden rounded-[2.5rem] shadow-2xl transition-all p-8 flex flex-col justify-between h-80 ${meta.color} text-white ${isFrozen ? 'grayscale opacity-80' : 'hover:-translate-y-2 hover:shadow-indigo-200/50'}`}
               >
                 {/* Visual Decorative Layer */}
                 <div className="absolute -right-12 -top-12 opacity-10 group-hover:rotate-12 transition-transform duration-700">
                   <Landmark className="w-64 h-64" />
                 </div>
+
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-white/5 rounded-full blur-3xl pointer-events-none" />
                 
                 {isFrozen && (
                   <div className="absolute inset-0 bg-gray-900/40 backdrop-blur-[2px] z-20 flex items-center justify-center flex-col gap-2">
@@ -162,9 +164,18 @@ const BankDashboard: React.FC<BankDashboardProps> = ({ user, bankAccounts }) => 
                 )}
 
                 <div className="flex justify-between items-start relative z-10">
-                  <div className="space-y-1">
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-80">{meta.name}</p>
-                    <p className="text-xl font-mono font-bold tracking-widest">{bank.accountNumberMasked}</p>
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-9 bg-gradient-to-br from-yellow-200 to-yellow-500 rounded-md relative overflow-hidden flex items-center justify-center shadow-inner">
+                        <Cpu className="w-6 h-6 text-yellow-900/50" />
+                        <div className="absolute inset-0 border border-black/10 rounded-md" />
+                      </div>
+                      <Wifi className="w-5 h-5 text-white/40 rotate-90" />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-black uppercase tracking-[0.2em] opacity-80">{meta.name}</p>
+                      <p className="text-xl font-mono font-bold tracking-widest">{bank.accountNumberMasked}</p>
+                    </div>
                   </div>
                   
                   <div className="flex gap-2">
@@ -184,10 +195,15 @@ const BankDashboard: React.FC<BankDashboardProps> = ({ user, bankAccounts }) => 
                   </div>
                 </div>
 
-                <div className="relative z-10 mt-auto">
-                  <p className="text-[10px] uppercase font-black tracking-widest opacity-80 mb-1">Total Balance</p>
-                  <div className="flex items-end gap-3">
+                <div className="relative z-10 mt-auto flex items-end justify-between">
+                  <div>
+                    <p className="text-[10px] uppercase font-black tracking-widest opacity-80 mb-1">Total Balance</p>
                     <h3 className="text-4xl font-black tracking-tighter">₹{Number(bank.balance).toLocaleString('en-IN')}</h3>
+                    <p className="text-[9px] font-bold uppercase tracking-widest mt-2 opacity-60">{user.displayName || 'Card Holder'}</p>
+                  </div>
+                  <div className="text-right">
+                     <p className="text-[8px] font-black uppercase tracking-widest opacity-40">Valid Thru</p>
+                     <p className="text-sm font-mono font-bold tracking-widest">12/29</p>
                   </div>
                 </div>
                 
