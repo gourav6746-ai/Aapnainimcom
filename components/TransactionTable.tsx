@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Search, Trash2, ArrowUpRight, ArrowDownRight, Landmark, Banknote } from 'lucide-react';
+import { Search, Trash2, ArrowUpRight, ArrowDownRight, Landmark, Banknote, Download } from 'lucide-react';
 import { Transaction, BankAccount } from '../types';
 import { db, doc, deleteDoc, updateDoc } from '../firebase';
 
@@ -12,6 +12,36 @@ interface TransactionTableProps {
 const TransactionTable: React.FC<TransactionTableProps> = ({ transactions, bankAccounts }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [filterType, setFilterType] = useState<'all' | 'income' | 'expense'>('all');
+
+  const handleExport = () => {
+    if (transactions.length === 0) return;
+
+    const headers = ['Date', 'Description', 'Type', 'Category', 'Method', 'Bank', 'Amount'];
+    const csvData = transactions.map(t => [
+      t.date,
+      `"${t.description.replace(/"/g, '""')}"`,
+      t.type,
+      t.category,
+      t.paymentMethod,
+      t.bankName || 'N/A',
+      t.amount
+    ]);
+
+    const csvContent = [
+      headers.join(','),
+      ...csvData.map(row => row.join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `transactions_${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   const filteredTransactions = transactions.filter(t => {
     const matchesSearch = t.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -77,6 +107,12 @@ const TransactionTable: React.FC<TransactionTableProps> = ({ transactions, bankA
         </div>
         
         <div className="flex flex-col sm:flex-row gap-3">
+          <button
+            onClick={handleExport}
+            className="flex items-center justify-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-600 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-indigo-100 transition-all border border-indigo-100 shadow-sm"
+          >
+            <Download className="w-4 h-4" /> Export CSV
+          </button>
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input

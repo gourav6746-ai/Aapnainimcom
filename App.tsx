@@ -8,6 +8,7 @@ import Auth from './components/Auth';
 import Layout from './components/Layout';
 import SummaryCards from './components/SummaryCards';
 import CategoryChart from './components/CategoryChart';
+import SavingsGoals from './components/SavingsGoals';
 import TransactionForm from './components/TransactionForm';
 import TransactionTable from './components/TransactionTable';
 import BankDashboard from './components/BankDashboard';
@@ -216,9 +217,11 @@ const App: React.FC = () => {
 
         <BankDashboard user={user} bankAccounts={bankAccounts} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           <CategoryChart transactions={transactions} />
           
+          <SavingsGoals />
+
           <div className="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 min-h-[400px]">
             <h2 className="text-xl font-black text-gray-900 mb-8 uppercase tracking-widest flex items-center justify-between">
               <span>Financial Vitals</span>
